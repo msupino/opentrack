@@ -50,7 +50,10 @@ jobs:
         sudo apt install libusb-1.0-0-dev libsdl2-dev
 
         mkdir /tmp/a
-        wget -qO- https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/onnxruntime-linux-x64-1.23.2.tgz  | tar --strip-components=1 -zxf - -C/tmp/a
+        # Download to a file with retries: piping wget into tar let a
+        # dropped connection truncate the stream and fail the whole job.
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o /tmp/onnxruntime.tgz https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/onnxruntime-linux-x64-1.23.2.tgz
+        tar --strip-components=1 -zxf /tmp/onnxruntime.tgz -C/tmp/a
         sudo cp -R /tmp/a/{lib,include} /usr
       if: matrix.os == 'ubuntu-latest'
 
